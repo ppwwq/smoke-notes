@@ -30,6 +30,9 @@ import { useNoteTabs } from "./useNoteTabs";
 import { useDesktopQuit } from "./useDesktopQuit";
 import { useActionMenu } from "./useActionMenu";
 import { attachNoteMousePassthrough } from "./note-mouse-passthrough";
+import { useWebBackground } from "./useWebBackground";
+import { GlassContext } from "./components/glass/GlassContext";
+import { GlassSurface } from "./components/glass/GlassSurface";
 import {
   RichNoteEditor,
   type NoteEdit,
@@ -48,6 +51,7 @@ export function NoteWindowApp({
   noteId,
   bridge,
 }: NoteWindowAppProps) {
+  const { uiSkin, reducedTransparency } = useWebBackground(true);
   const [note, setNote] = useState<Note | null>(null);
   const [windowState, setWindowState] = useState<NoteWindowState | null>(null);
   const { notes: recentNotes, setNotes: setRecentNotes } = useNoteTabs(
@@ -199,22 +203,32 @@ export function NoteWindowApp({
 
   if (!note)
     return (
-      <div
-        ref={rootRef}
-        inert={preparingQuit}
-        className="note-window missing-note"
+      <GlassContext.Provider
+        value={{
+          enabled: false,
+          clearGlass: uiSkin === "apple-glass-clear",
+          reduced: reducedTransparency,
+        }}
       >
-        <p>这张便签已被删除或无法读取。</p>
-        {quitError && <p role="alert">{quitError}</p>}
-        {switchError && <p role="alert">{switchError}</p>}
-        <button
-          type="button"
-          disabled={switching}
-          onClick={() => void closeNote()}
+        <div
+          ref={rootRef}
+          inert={preparingQuit}
+          className="note-window missing-note"
+          data-ui-skin={uiSkin}
+          data-reduced-transparency={String(reducedTransparency)}
         >
-          关闭
-        </button>
-      </div>
+          <p>这张便签已被删除或无法读取。</p>
+          {quitError && <p role="alert">{quitError}</p>}
+          {switchError && <p role="alert">{switchError}</p>}
+          <button
+            type="button"
+            disabled={switching}
+            onClick={() => void closeNote()}
+          >
+            关闭
+          </button>
+        </div>
+      </GlassContext.Provider>
     );
   const currentNote = note;
 
@@ -253,23 +267,33 @@ export function NoteWindowApp({
   }
 
   return (
-    <div
-      ref={rootRef}
-      inert={preparingQuit}
-      className={`note-window note-window-${note.color}`}
-      onFocusCapture={(event) => {
-        if (!createControlRef.current?.contains(event.target)) {
-          setCreateMenuOpen(false);
-        }
+    <GlassContext.Provider
+      value={{
+        enabled: false,
+        clearGlass: uiSkin === "apple-glass-clear",
+        reduced: reducedTransparency,
       }}
-      style={
-        {
-          "--background-opacity":
-            windowState?.backgroundOpacity ?? NOTE_DEFAULT_OPACITY,
-        } as CSSProperties
-      }
     >
-      <nav
+      <div
+        ref={rootRef}
+        inert={preparingQuit}
+        className={`note-window note-window-${note.color}`}
+        data-ui-skin={uiSkin}
+        data-reduced-transparency={String(reducedTransparency)}
+        onFocusCapture={(event) => {
+          if (!createControlRef.current?.contains(event.target)) {
+            setCreateMenuOpen(false);
+          }
+        }}
+        style={
+          {
+            "--background-opacity":
+              windowState?.backgroundOpacity ?? NOTE_DEFAULT_OPACITY,
+          } as CSSProperties
+        }
+      >
+        <GlassSurface kind="window" />
+        <nav
         className="recent-note-tabs"
         aria-label="最近便签"
         aria-busy={switching}
@@ -554,6 +578,7 @@ export function NoteWindowApp({
         appearanceOpen={appearanceOpen}
         onAppearanceClose={() => setAppearanceOpen(false)}
       />
-    </div>
+      </div>
+    </GlassContext.Provider>
   );
 }

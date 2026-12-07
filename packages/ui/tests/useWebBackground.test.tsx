@@ -10,6 +10,8 @@ afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.webBackground;
   delete document.body.dataset.webBackground;
+  delete document.documentElement.dataset.uiSkin;
+  delete document.body.dataset.uiSkin;
 });
 
 describe("web background document theme", () => {
@@ -157,5 +159,47 @@ describe("glass preferences", () => {
     } finally {
       window.matchMedia = previous;
     }
+  });
+});
+
+describe("ui skin preferences", () => {
+  const skinKey = "smoke-notes:ui-skin";
+
+  it("defaults to classic, switches between Apple clear and light glass, and cleans up", () => {
+    const { result, unmount } = renderHook(() => useWebBackground(true));
+    expect(result.current.uiSkin).toBe("classic");
+    expect(document.documentElement.dataset.uiSkin).toBe("classic");
+
+    act(() => result.current.changeUiSkin("apple-glass-clear"));
+    expect(result.current.uiSkin).toBe("apple-glass-clear");
+    expect(document.documentElement.dataset.uiSkin).toBe("apple-glass-clear");
+    expect(document.body.dataset.uiSkin).toBe("apple-glass-clear");
+    expect(localStorage.getItem(skinKey)).toBe("apple-glass-clear");
+
+    act(() => result.current.changeUiSkin("apple-glass-light"));
+    expect(result.current.uiSkin).toBe("apple-glass-light");
+    expect(localStorage.getItem(skinKey)).toBe("apple-glass-light");
+
+    unmount();
+    expect(document.documentElement.dataset.uiSkin).toBeUndefined();
+    expect(document.body.dataset.uiSkin).toBeUndefined();
+  });
+
+  it("falls back to classic on invalid or removed skin values and syncs across windows via storage", () => {
+    localStorage.setItem(skinKey, "apple-glass-dark");
+    const { result } = renderHook(() => useWebBackground(true));
+    expect(result.current.uiSkin).toBe("classic");
+
+    localStorage.setItem(skinKey, "apple-glass-clear");
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: skinKey,
+          newValue: "apple-glass-clear",
+        }),
+      );
+    });
+    expect(result.current.uiSkin).toBe("apple-glass-clear");
+    expect(document.body.dataset.uiSkin).toBe("apple-glass-clear");
   });
 });

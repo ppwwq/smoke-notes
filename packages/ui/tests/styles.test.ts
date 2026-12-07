@@ -67,4 +67,39 @@ describe("Jotday styling contracts", () => {
     expect(taskItem).toMatch(/display:\s*flex/);
     expect(checkbox).toMatch(/border-radius:\s*50%/);
   });
+
+  it("meets DESIGN.md compliance for glass themes, viewport units, and selection", () => {
+    const redesignCss = readFileSync(
+      resolve(process.cwd(), "packages/ui/src/workspace/redesign.css"),
+      "utf8",
+    );
+    const glassCss = readFileSync(
+      resolve(process.cwd(), "packages/ui/src/workspace/glass.css"),
+      "utf8",
+    );
+    const appleGlassCss = readFileSync(
+      resolve(process.cwd(), "packages/ui/src/workspace/apple-glass.css"),
+      "utf8",
+    );
+    const desktopShellCss = readFileSync(
+      resolve(process.cwd(), "apps/desktop/src/shell.css"),
+      "utf8",
+    );
+
+    expect(redesignCss).not.toMatch(/#dad2f8|#ddd7fa/i);
+    expect(appleGlassCss).not.toMatch(/#dad2f8|#ddd7fa|#c4bbfe/i);
+    expect(desktopShellCss).not.toMatch(/body\s*\{\s*user-select:\s*none/);
+    expect(stylesheet).not.toMatch(/\b100vh\b/);
+    expect(desktopShellCss).not.toMatch(/\b100vh\b/);
+    expect(glassCss).toMatch(/prefers-reduced-transparency:\s*reduce/);
+    expect(glassCss).toMatch(/prefers-contrast:\s*more/);
+    expect(appleGlassCss).toMatch(/prefers-reduced-transparency:\s*reduce/);
+    expect(appleGlassCss).toMatch(/prefers-contrast:\s*more/);
+    expect(appleGlassCss).toMatch(/color-scheme:\s*light/);
+    expect(appleGlassCss).not.toMatch(/apple-glass-dark/);
+    expect(appleGlassCss).not.toMatch(/color-scheme:\s*dark/);
+    expect(appleGlassCss).toMatch(
+      /\[data-ui-skin="apple-glass-clear"\][\s\S]*backdrop-filter:\s*none\s*!important/,
+    );
+  });
 });

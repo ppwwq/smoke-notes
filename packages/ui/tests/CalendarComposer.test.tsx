@@ -50,6 +50,47 @@ it("keeps all saved fields and repeat rules when time controls are collapsed", a
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(save).toHaveBeenCalledWith(draft, undefined, undefined, false);
 });
+it("waits for a tap before focusing a schedule or todo input on Android", async () => {
+  const root = document.documentElement;
+  root.dataset.androidApp = "true";
+  try {
+    const user = userEvent.setup();
+    const save = vi.fn().mockResolvedValue(undefined);
+    render(
+      <CalendarEventEditor
+        date="2026-10-26"
+        today="2026-10-26"
+        initialInput={draft}
+        onSave={save}
+        onSavePlannerTodo={vi.fn().mockResolvedValue(undefined)}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "日程标题" })).not.toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "待办" }));
+    const todoInput = screen.getByRole("textbox", { name: "待办内容" });
+    expect(todoInput).not.toHaveFocus();
+    await user.click(todoInput);
+    expect(todoInput).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "日程" }));
+    const titleInput = screen.getByRole("textbox", { name: "日程标题" });
+    expect(titleInput).not.toHaveFocus();
+    await user.click(titleInput);
+    expect(titleInput).toHaveFocus();
+    await user.type(titleInput, "更新");
+    await user.click(screen.getByRole("button", { name: "保存日程" }));
+    expect(save).toHaveBeenCalledWith(
+      { ...draft, title: "讨论发布更新" },
+      undefined,
+      undefined,
+      false,
+    );
+  } finally {
+    delete root.dataset.androidApp;
+  }
+});
 it("keeps duration and custom recurrence through expanding, changing time and collapsing", async () => {
   const { save } = setup();
   const user = userEvent.setup();

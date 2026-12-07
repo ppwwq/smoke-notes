@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Outfit:wght@400;500;600&display=swap");
 
 :root {
+  color-scheme: dark;
   font-family: "Outfit", "Microsoft YaHei UI", sans-serif;
   color: #f4f6f8;
   background: transparent;
@@ -44,7 +45,7 @@ button {
   grid-template-columns: 224px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   min-width: 560px;
   min-height: 380px;
   overflow: hidden;
@@ -946,6 +947,7 @@ button {
 .slider-setting b {
   color: var(--accent-bright);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .slider-setting input {
   width: 100%;
@@ -1088,6 +1090,7 @@ button {
   color: var(--ink);
   font-size: 29px;
   letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
 }
 .pairing-code span {
   color: var(--accent-bright);
@@ -1132,7 +1135,7 @@ button {
   display: grid;
   place-items: center;
   width: 100vw;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 24px;
   color: var(--ink);
   background:
@@ -1704,7 +1707,7 @@ button {
   display: flex;
   flex-direction: column;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   color: var(--ink);
   background: transparent;
@@ -2372,4 +2375,26 @@ button {
 }
 .create-note-error {
   color: var(--danger);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .smoke-app::before,
+  .note-window::before,
+  .settings-backdrop,
+  .pairing-backdrop,
+  .mobile-bottom-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .settings-panel,
+  .pairing-dialog,
+  .mobile-bottom-nav {
+    background: #14181c;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(255, 255, 255, 0.24);
+    --line-strong: rgba(255, 255, 255, 0.42);
+    --muted: #c2ccd6;
+  }
 }

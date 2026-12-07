@@ -1,0 +1,1769 @@
+/* Apple Full-Glass UI (Clear & Light) — zero purple gradients, solid reading canvas,
+   and desktop/web parity. Clear mode uses pure optical glass without frosted blur. */
+
+/* ---------- 1. Host document atmosphere & color-scheme ---------- */
+html[data-ui-skin="apple-glass-light"],
+body[data-ui-skin="apple-glass-light"],
+body[data-ui-skin="apple-glass-light"] #root {
+  color-scheme: light;
+  background:
+    radial-gradient(circle at 14% 12%, rgb(149 186 234 / 30%), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgb(184 234 241 / 34%), transparent 44%),
+    radial-gradient(circle at 72% 88%, rgb(251 205 170 / 22%), transparent 48%),
+    #eef3f8;
+}
+
+html[data-ui-skin="apple-glass-clear"],
+body[data-ui-skin="apple-glass-clear"],
+body[data-ui-skin="apple-glass-clear"] #root {
+  color-scheme: light;
+  background:
+    radial-gradient(circle at 16% 10%, rgb(149 186 234 / 34%), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgb(184 234 241 / 38%), transparent 44%),
+    radial-gradient(circle at 72% 88%, rgb(251 205 170 / 22%), transparent 48%),
+    #e9f1f8;
+}
+
+/* ---------- 2. Settings skin preview swatches ---------- */
+.workspace-app .skin-preview-classic {
+  background: linear-gradient(145deg, #fbfaf8, #ede7dc);
+  border-color: #d6cfc2;
+}
+.workspace-app .skin-preview-apple-glass-clear {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 94%) 0%,
+    #d8e9f8 46%,
+    rgb(255 255 255 / 84%) 100%
+  );
+  border-color: #b7d0e8;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.workspace-app .skin-preview-apple-glass-light {
+  background: linear-gradient(145deg, #e5eff9, #ffffff);
+  border-color: #bfd3e8;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* ---------- 3. Semantic tokens (solid-first safe defaults) ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"],
+.note-window[data-ui-skin^="apple-glass-"] {
+  color-scheme: light;
+  --ag-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --canvas: #eef3f8;
+  --surface: #ffffff;
+  --surface-soft: #e6edf5;
+  --ink: #111827;
+  --muted: #4b5563;
+  --dim: #64748b;
+  --line: rgb(15 23 42 / 10%);
+  --line-strong: rgb(15 23 42 / 20%);
+  --accent: #0071e3;
+  --accent-bright: #0066cc;
+  --accent-ink: #ffffff;
+  --danger: #c62828;
+  --ag-panel: #f7f9fc;
+  --ag-chrome: #ffffff;
+  --ag-control: #eef3f8;
+  --ag-control-hover: #e4ecf5;
+  --ag-input: #ffffff;
+  --ag-menu: #ffffff;
+  --ag-reading-surface: #ffffff;
+  --ag-border: rgb(15 23 42 / 10%);
+  --ag-specular: inset 0 1px 0 rgb(255 255 255 / 92%),
+    inset 0 -0.5px 0 rgb(15 23 42 / 6%);
+  --ag-shadow: 0 10px 30px rgb(15 23 42 / 8%), 0 2px 6px rgb(15 23 42 / 4%);
+  --ag-shadow-elevated: 0 22px 54px rgb(15 23 42 / 14%),
+    0 4px 12px rgb(15 23 42 / 6%);
+  --ag-backdrop: none;
+  --ag-backdrop-bar: none;
+  --ag-dock-track: #e4ecf4;
+  --ag-dock-thumb: #ffffff;
+  --ag-dock-text: #475569;
+  --ag-dock-active-text: #0f172a;
+  --navigation-track: var(--ag-dock-track);
+  --navigation-thumb: var(--ag-dock-thumb);
+  --navigation-text: var(--ag-dock-text);
+  --segment-track: var(--ag-control);
+  --segment-thumb: var(--ag-dock-thumb);
+  --segment-text: #1e293b;
+  --segment-active-text: #0c1420;
+  --fab-bg: #0f172a;
+  --fab-ink: #ffffff;
+  --fab-expanded-bg: #ffffff;
+  --ag-focus: #0071e3;
+  --ag-chip-bg: rgb(0 113 227 / 11%);
+  --ag-chip-ink: #0058b0;
+  --ag-progress-track: rgb(15 23 42 / 10%);
+  --ag-progress-fill: #0071e3;
+  font-family: var(--ag-font);
+}
+
+/* ---------- 4. Progressive frosted glass tokens (Light Frosted only) ---------- */
+@supports (
+  (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
+) {
+  .workspace-app[data-ui-skin="apple-glass-light"],
+  .note-window[data-ui-skin="apple-glass-light"] {
+    --ag-panel: rgb(255 255 255 / 58%);
+    --ag-chrome: rgb(255 255 255 / 70%);
+    --ag-control: rgb(255 255 255 / 68%);
+    --ag-control-hover: rgb(255 255 255 / 90%);
+    --ag-input: rgb(255 255 255 / 82%);
+    --ag-menu: rgb(255 255 255 / 93%);
+    --ag-backdrop: blur(20px) saturate(180%);
+    --ag-backdrop-bar: blur(26px) saturate(190%);
+    --ag-dock-track: rgb(255 255 255 / 66%);
+    --ag-dock-thumb: rgb(255 255 255 / 94%);
+    --fab-bg: rgb(17 24 39 / 86%);
+    --fab-expanded-bg: rgb(255 255 255 / 80%);
+  }
+}
+
+/* ---------- 5. Clear optical glass tokens (ZERO frosted blur) ---------- */
+.workspace-app[data-ui-skin="apple-glass-clear"],
+.note-window[data-ui-skin="apple-glass-clear"] {
+  color-scheme: light;
+  --canvas: #e9f1f8;
+  --ink: #0c1420;
+  --muted: #3d4b5e;
+  --dim: #55657a;
+  --line: rgb(15 23 42 / 11%);
+  --line-strong: rgb(15 23 42 / 22%);
+  --ag-panel: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 24%) 0%,
+    rgb(255 255 255 / 13%) 55%,
+    rgb(255 255 255 / 20%) 100%
+  );
+  --ag-chrome: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 30%) 0%,
+    rgb(244 250 255 / 16%) 100%
+  );
+  --ag-control: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 26%) 0%,
+    rgb(255 255 255 / 13%) 100%
+  );
+  --ag-control-hover: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 40%) 0%,
+    rgb(255 255 255 / 20%) 100%
+  );
+  --ag-input: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 24%) 0%,
+    rgb(255 255 255 / 14%) 100%
+  );
+  --ag-menu: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 82%) 0%,
+    rgb(245 250 255 / 68%) 100%
+  );
+  --ag-reading-surface: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 34%) 0%,
+    rgb(246 251 255 / 18%) 100%
+  );
+  --ag-border: rgb(255 255 255 / 88%);
+  --ag-specular: inset 0 1.5px 0 rgb(255 255 255 / 96%),
+    inset 0 -1px 0 rgb(156 206 244 / 45%),
+    0 0 0 0.5px rgb(15 23 42 / 10%);
+  --ag-shadow: 0 10px 28px rgb(15 23 42 / 7%), 0 2px 6px rgb(15 23 42 / 4%);
+  --ag-shadow-elevated: 0 20px 48px rgb(15 23 42 / 12%),
+    0 4px 12px rgb(15 23 42 / 5%);
+  --ag-backdrop: none;
+  --ag-backdrop-bar: none;
+  --ag-dock-track: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 20%) 0%,
+    rgb(255 255 255 / 12%) 100%
+  );
+  --ag-dock-thumb: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 42%) 0%,
+    rgb(255 255 255 / 20%) 100%
+  );
+  --ag-dock-text: #1e293b;
+  --ag-dock-active-text: #0c1420;
+  --fab-bg: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 24%) 0%,
+    rgb(255 255 255 / 13%) 100%
+  );
+  --fab-ink: #0c1420;
+  --fab-expanded-bg: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 32%) 0%,
+    rgb(244 250 255 / 18%) 100%
+  );
+  --ag-accent-glass: linear-gradient(
+    180deg,
+    rgb(0 113 227 / 30%) 0%,
+    rgb(0 113 227 / 18%) 100%
+  );
+  --ag-accent-glass-hover: linear-gradient(
+    180deg,
+    rgb(0 113 227 / 40%) 0%,
+    rgb(0 113 227 / 24%) 100%
+  );
+  --ag-accent-glass-border: rgb(0 113 227 / 40%);
+  --ag-accent-glass-ink: #0052a3;
+  --ag-accent-glass-shadow: inset 0 1px 0 rgb(255 255 255 / 86%),
+    0 6px 18px rgb(0 113 227 / 12%);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"],
+.workspace-app[data-ui-skin="apple-glass-clear"] *:not(.webgl-clear-glass-refract),
+.workspace-app[data-ui-skin="apple-glass-clear"] *::before,
+.note-window[data-ui-skin="apple-glass-clear"],
+.note-window[data-ui-skin="apple-glass-clear"] *:not(.webgl-clear-glass-refract),
+.note-window[data-ui-skin="apple-glass-clear"] *::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .webgl-clear-glass,
+.workspace-app[data-ui-skin="apple-glass-clear"] .webgl-clear-glass-refract,
+.note-window[data-ui-skin="apple-glass-clear"] .webgl-clear-glass,
+.note-window[data-ui-skin="apple-glass-clear"] .webgl-clear-glass-refract {
+  position: absolute !important;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none !important;
+  border-radius: inherit;
+  z-index: 0 !important;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .web-dock.rubber-segment {
+  isolation: isolate;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .web-dock.rubber-segment
+  > .rubber-segment__item {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .web-dock.rubber-segment
+  > .rubber-segment__thumb {
+  z-index: 2;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .family-frame {
+  isolation: isolate;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .family-frame
+  > .family-trigger {
+  z-index: 1;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  :is(
+    .mobile-note-header,
+    .format-toolbar,
+    .settings-panel,
+    .pairing-dialog,
+    .actions-panel,
+    .appearance-panel
+  ) {
+  isolation: isolate;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  :is(
+    .mobile-note-header,
+    .format-toolbar,
+    .settings-panel,
+    .pairing-dialog,
+    .actions-panel,
+    .appearance-panel
+  )
+  > :not(.webgl-clear-glass):not(.webgl-clear-glass-refract):not(svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.note-window[data-ui-skin="apple-glass-clear"]
+  > :is(.webgl-clear-glass, .webgl-clear-glass-refract) {
+  inset: 0 0 0 100px !important;
+  width: calc(100% - 100px) !important;
+  border-radius: 16px;
+}
+
+.note-window[data-ui-skin="apple-glass-clear"] > .recent-note-tabs {
+  z-index: 2;
+}
+
+.note-window[data-ui-skin="apple-glass-clear"]
+  > :is(.note-window-bar, .standalone-note-editor) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 6. Workspace canvas & desktop frame ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"] {
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ag-font);
+}
+
+.workspace-app[data-ui-skin="apple-glass-light"]:not(.platform-desktop) {
+  background:
+    radial-gradient(circle at 14% 12%, rgb(149 186 234 / 30%), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgb(184 234 241 / 34%), transparent 44%),
+    radial-gradient(circle at 72% 88%, rgb(251 205 170 / 22%), transparent 48%),
+    var(--canvas);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]:not(.platform-desktop) {
+  background:
+    radial-gradient(circle at 16% 10%, rgb(149 186 234 / 34%), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgb(184 234 241 / 38%), transparent 44%),
+    radial-gradient(circle at 72% 88%, rgb(251 205 170 / 22%), transparent 48%),
+    var(--canvas);
+}
+
+.workspace-app.platform-desktop[data-ui-skin="apple-glass-light"]::before {
+  display: block;
+  opacity: var(--background-opacity, 0.88);
+  background:
+    radial-gradient(circle at 16% 10%, rgb(161 209 244 / 32%), transparent 46%),
+    radial-gradient(circle at 84% 16%, rgb(184 234 241 / 30%), transparent 44%),
+    rgb(241 246 251 / 82%);
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 16px;
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app.platform-desktop[data-ui-skin="apple-glass-clear"]::before {
+  display: block;
+  opacity: var(--background-opacity, 0.88);
+  background: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 48%) 0%,
+    rgb(240 248 255 / 30%) 55%,
+    rgb(255 255 255 / 38%) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 16px;
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+}
+
+.workspace-app.platform-desktop[data-ui-skin^="apple-glass-"]
+  .main-window-titlebar {
+  background: transparent;
+  border-bottom: 1px solid var(--ag-border);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.workspace-app.platform-desktop[data-ui-skin^="apple-glass-"]
+  .main-window-titlebar
+  button {
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.workspace-app.platform-desktop[data-ui-skin^="apple-glass-"]
+  .main-window-titlebar
+  button:hover {
+  color: var(--ink);
+  background: var(--ag-control);
+}
+
+.workspace-app.platform-desktop[data-ui-skin^="apple-glass-"] .connection-chip {
+  top: 38px;
+  right: 20px;
+  padding: 5px 11px;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-chrome);
+  color: var(--muted);
+  font-weight: 500;
+  box-shadow: var(--ag-specular);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(button, input, textarea, [contenteditable]):focus-visible {
+  outline: 2px solid var(--ag-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- 7. Floating Dock & Segmented Controls ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"] .web-dock.rubber-segment {
+  --rs-idle: 0.9;
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-dock.rubber-segment
+  .rubber-segment__thumb {
+  background: var(--ag-dock-thumb);
+  box-shadow: var(--ag-specular), 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-dock.rubber-segment
+  > .rubber-segment__item {
+  color: #1e293b;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-dock.rubber-segment
+  > .rubber-segment__item
+  > span {
+  display: inline;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-dock.rubber-segment:not([data-held])
+  > .rubber-segment__item:is([aria-current="page"], [aria-pressed="true"]) {
+  opacity: 0;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-dock.rubber-segment
+  .rubber-segment__copy {
+  color: var(--ag-dock-active-text);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .app-segments.rubber-segment,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-segments {
+  --rs-idle: 0.9;
+  background: var(--ag-control);
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .app-segments.rubber-segment
+  > .rubber-segment__item {
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .app-segments.rubber-segment
+  .rubber-segment__thumb,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-segment-selection {
+  background: var(--ag-dock-thumb);
+  box-shadow: var(--ag-specular), 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-segments > button {
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-segments
+  > button[aria-pressed="true"],
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .app-segments.rubber-segment
+  .rubber-segment__copy {
+  color: var(--ag-dock-active-text);
+  font-weight: 600;
+}
+
+/* ---------- 8. Create FAB & Expanding Sheet (FamilyButton) ---------- */
+.workspace-app[data-ui-skin="apple-glass-clear"] .family-backdrop {
+  background: rgb(236 243 250 / 56%);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-frame {
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-frame[data-expanded] {
+  border-color: var(--ag-border);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-close {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-popup .create-note-choice {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-note-choice:hover {
+  background: var(--ag-control-hover);
+  border-color: var(--line-strong);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .create-kind-icon {
+  background: var(--ag-chip-bg);
+  color: var(--ag-chip-ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-popup .checklist-choice {
+  background: transparent;
+  border-color: var(--ag-border);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  :is(input, select, textarea) {
+  background: var(--ag-input);
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-task-label {
+  margin-top: 14px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-task-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--ag-border);
+  border-radius: 16px;
+  background: var(--ag-input);
+  box-shadow: var(--ag-specular);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-task-input::placeholder {
+  color: var(--dim);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-task-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px rgb(0 113 227 / 16%),
+    var(--ag-specular);
+  outline: none;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-date-chips
+  button {
+  background: var(--ag-control);
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  box-shadow: var(--ag-specular);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-date-chips
+  button:is([aria-pressed="true"], [data-selected]) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .family-popup
+  .create-date-chips
+  button:is([aria-pressed="true"], [data-selected]) {
+  background: var(--ag-accent-glass);
+  border-color: var(--ag-accent-glass-border);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .family-popup .create-submit {
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .family-popup
+  .create-submit:not(:disabled) {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .family-popup
+  .create-submit:not(:disabled):hover {
+  background: var(--ag-accent-glass-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .family-popup
+  .create-submit:disabled {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--dim);
+  opacity: 0.72;
+  box-shadow: var(--ag-specular);
+}
+
+/* ---------- 9. Notes Board, Search, Notebook Stacks & Sticky Cards ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"] .note-search {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-control);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .note-search
+  > :not(.webgl-clear-glass):not(.webgl-clear-glass-refract) {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .note-search input {
+  background: transparent;
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .collapse-notes {
+  padding: 6px 14px;
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .collapse-notes:hover {
+  background: var(--ag-control-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .stack-paper {
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin="apple-glass-light"] .stack-paper {
+  background: color-mix(in srgb, var(--card-color, #ffffff) 34%, var(--ag-panel));
+  color: #111827;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .stack-paper {
+  background: linear-gradient(
+      145deg,
+      rgb(255 255 255 / 24%) 0%,
+      rgb(255 255 255 / 13%) 55%,
+      rgb(255 255 255 / 20%) 100%
+    ),
+    color-mix(in srgb, var(--card-color, #ffffff) 10%, transparent);
+  color: #0c1420;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .stack-paper small {
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .sticky-card,
+.workspace-app[data-ui-skin^="apple-glass-"] .note-result,
+.workspace-app[data-ui-skin^="apple-glass-"] .blank-note-card {
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin="apple-glass-light"] .sticky-card,
+.workspace-app[data-ui-skin="apple-glass-light"] .note-result {
+  background: color-mix(in srgb, var(--card-color, #ffffff) 32%, var(--ag-panel));
+  color: #111827;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .sticky-card,
+.workspace-app[data-ui-skin="apple-glass-clear"] .note-result {
+  background: linear-gradient(
+      145deg,
+      rgb(255 255 255 / 24%) 0%,
+      rgb(255 255 255 / 13%) 55%,
+      rgb(255 255 255 / 20%) 100%
+    ),
+    color-mix(in srgb, var(--card-color, #ffffff) 10%, transparent);
+  color: #0c1420;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(.sticky-card, .sticky-card-open, .note-result) {
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(
+    .sticky-card p,
+    .sticky-card time,
+    .note-result-copy small,
+    .note-result-end time,
+    .sticky-open-icon,
+    .note-kind-marker
+  ) {
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .sticky-card.note-color-graphite,
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .note-result.note-color-graphite {
+  background: rgb(20 28 40 / 82%);
+  color: #f5f7fa;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .sticky-card.note-color-graphite
+  :is(
+    .sticky-card-open,
+    p,
+    time,
+    .sticky-open-icon,
+    .note-kind-marker
+  ) {
+  color: #eef2f6;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .sticky-card:hover {
+  transform: none;
+  border-color: var(--line-strong);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .blank-note-card {
+  background: var(--ag-panel);
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .empty-orbit {
+  background: var(--ag-chip-bg);
+  color: var(--accent);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .record-actions-trigger {
+  color: var(--muted);
+  background: transparent;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .record-actions-trigger:hover {
+  color: var(--ink);
+  background: var(--ag-control);
+}
+
+/* ---------- 10. Editor Screen (Glass Chrome + Solid High-Contrast Body) ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"] .mobile-note-screen {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-reading-surface);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .mobile-note-header {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: var(--ag-chrome);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .mobile-note-header button {
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .mobile-note-header
+  button:hover {
+  background: var(--ag-control);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .mobile-note-header
+  .mobile-save-button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .mobile-note-header
+  .mobile-save-button {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .mobile-note-header
+  .mobile-save-button:hover {
+  background: var(--ag-accent-glass-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .progressive-editor,
+.workspace-app[data-ui-skin^="apple-glass-"] .rich-note-editor {
+  background: var(--ag-reading-surface);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .progressive-editor,
+.workspace-app[data-ui-skin="apple-glass-clear"] .rich-note-editor {
+  background: transparent;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .rich-note-title {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .rich-note-title::placeholder {
+  color: var(--dim);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .rich-note-content {
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .editor-tool-entry,
+.workspace-app[data-ui-skin^="apple-glass-"] .gooey-format-entry {
+  border-top: 1px solid var(--line);
+  background: var(--ag-chrome);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .editor-tool-entry > button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding-inline: 20px;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .editor-tool-entry > button {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .gooey-format-trigger {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+  font-weight: 500;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .gooey-format-trigger:hover {
+  background: var(--ag-control-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .gooey-format-trigger[aria-expanded="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .gooey-format-trigger[aria-expanded="true"] {
+  background: var(--ag-accent-glass);
+  border-color: var(--ag-accent-glass-border);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .format-toolbar,
+.workspace-app[data-web-background][data-ui-skin^="apple-glass-"]
+  .progressive-editor
+  .gooey-format-control
+  .format-toolbar {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-chrome);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-web-background][data-ui-skin="apple-glass-clear"]
+  .progressive-editor
+  .gooey-format-control
+  .format-toolbar,
+.workspace-app[data-ui-skin="apple-glass-clear"] .format-toolbar {
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 30%) 0%,
+    rgb(244 250 255 / 16%) 100%
+  );
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .format-toolbar button,
+.workspace-app[data-web-background][data-ui-skin^="apple-glass-"]
+  .gooey-format-control
+  .format-toolbar
+  button {
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .format-toolbar
+  button:is(:hover, .active),
+.workspace-app[data-web-background][data-ui-skin^="apple-glass-"]
+  .gooey-format-control
+  .format-toolbar
+  button:is(:hover, .active) {
+  background: var(--ag-control-hover);
+  color: var(--ink);
+}
+
+/* ---------- 11. Todo Workspace & Calendar Studio ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-daily-progress,
+.workspace-app[data-ui-skin^="apple-glass-"] .web-progress-card {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-panel);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-daily-progress
+  > div
+  > span:last-child {
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-daily-progress progress,
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-daily-progress
+  progress::-webkit-progress-bar {
+  background: var(--ag-progress-track);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-daily-progress
+  progress::-webkit-progress-value,
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-daily-progress
+  progress::-moz-progress-bar {
+  background: var(--ag-progress-fill);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .todo-composer,
+.workspace-app[data-ui-skin^="apple-glass-"] .todo-planner .todo-composer {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-planner
+  .todo-composer
+  button,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-save {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .todo-planner
+  .todo-composer
+  button,
+.workspace-app[data-ui-skin="apple-glass-clear"] .planner-save {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-planner
+  .todo-composer
+  input::placeholder {
+  color: var(--dim);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-filter-toggle,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-empty-add {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-filter-toggle[aria-expanded="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .planner-filter-toggle[aria-expanded="true"] {
+  background: var(--ag-accent-glass);
+  border-color: var(--ag-accent-glass-border);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-disclosure > summary {
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .planner-disclosure
+  > summary
+  > span:not(:first-child) {
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-planner
+  :is(.planner-completed, .planner-skipped, .planner-overdue) {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-planner
+  .planner-todo-meta
+  > span {
+  background: var(--ag-chip-bg);
+  color: var(--ag-chip-ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .completion-ring {
+  border-color: var(--line-strong);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-row.completed
+  .completion-ring {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .todo-row.completed
+  .completion-ring
+  span {
+  border-color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .todo-workspace {
+  padding-bottom: 128px;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .todo-row {
+  border: 1px solid var(--ag-border);
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-filter-panel,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-mini-month,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-search-results,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-upcoming,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-undo {
+  border: 1px solid var(--ag-border);
+  border-radius: 20px;
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-search {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--ag-border);
+  border-bottom: 1px solid var(--ag-border);
+  border-radius: 999px;
+  padding: 0 12px;
+  min-height: 44px;
+  background: var(--ag-control);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-search
+  > :not(.webgl-clear-glass):not(.webgl-clear-glass-refract) {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-search input {
+  background: transparent;
+  padding: 8px 0;
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-list-toggle,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-controls button {
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-controls button {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(.calendar-list-toggle, .calendar-month-controls button):hover {
+  background: var(--ag-control-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-agenda {
+  border: 1px solid var(--ag-border);
+  border-radius: 24px;
+  padding: 18px;
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-agenda-event {
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-add {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-add:hover {
+  background: var(--ag-control-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-studio {
+  border-radius: 26px;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-studio-top,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-grid {
+  border: 1px solid var(--ag-border);
+  border-radius: 24px;
+  padding: 14px;
+  background: var(--ag-panel);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+@media (min-width: 761px) {
+  .workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-cell {
+    min-height: 86px;
+  }
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-cell.is-selected
+  .calendar-date-number {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-month-cell.is-today
+  .calendar-date-number {
+  color: var(--danger);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-month-cell.is-selected.is-today
+  .calendar-date-number {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-fields input,
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-fields textarea,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-fields input,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-fields textarea,
+.workspace-app[data-ui-skin^="apple-glass-"] .planner-fields select {
+  background: var(--ag-input);
+  border-color: var(--ag-border);
+  box-shadow: var(--ag-specular);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .workspace-select-trigger {
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  background: var(--ag-control);
+  box-shadow: var(--ag-specular), var(--ag-shadow);
+  color: var(--ink);
+  -webkit-backdrop-filter: var(--ag-backdrop);
+  backdrop-filter: var(--ag-backdrop);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .workspace-select-trigger:hover {
+  background: var(--ag-control-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .calendar-composer-kind .app-segments {
+  --segment-thumb: var(--ag-dock-thumb);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-event-editor.calendar-composer
+  > header
+  > button {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-event-editor.calendar-composer
+  > header
+  > .calendar-composer-save {
+  width: auto;
+  min-width: 60px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 4px 12px rgb(0 113 227 / 22%);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .calendar-event-editor.calendar-composer
+  > header
+  > .calendar-composer-save:not(:disabled) {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  font-weight: 600;
+  box-shadow: var(--ag-accent-glass-shadow);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .calendar-event-editor.calendar-composer
+  > header
+  > .calendar-composer-save:not(:disabled):hover {
+  background: var(--ag-accent-glass-hover);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-event-editor.calendar-composer
+  > header
+  > .calendar-composer-save:disabled {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-control);
+  color: var(--dim);
+  opacity: 0.72;
+  box-shadow: var(--ag-specular);
+}
+
+/* ---------- 12. Glass Modals + Solid Nested Menus (No Nested Blur!) ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(.settings-backdrop, .pairing-backdrop, .actions-backdrop, .appearance-backdrop) {
+  background: rgb(15 23 42 / 20%);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  :is(.settings-backdrop, .pairing-backdrop, .actions-backdrop, .appearance-backdrop) {
+  background: rgb(236 243 250 / 84%);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  .actions-backdrop.calendar-composer-backdrop {
+  background: rgb(236 243 250 / 76%);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(
+    .settings-panel,
+    .pairing-dialog,
+    .actions-panel,
+    .appearance-panel,
+    .actions-panel.calendar-composer-panel
+  ) {
+  position: relative;
+  border: 1px solid var(--ag-border);
+  background: var(--ag-chrome);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  :is(
+    .settings-panel,
+    .pairing-dialog,
+    .actions-panel,
+    .appearance-panel,
+    .actions-panel.calendar-composer-panel
+  ) {
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 36%) 0%,
+    rgb(246 251 255 / 20%) 100%
+  );
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .settings-panel
+  header
+  > button:not(.settings-back),
+.workspace-app[data-ui-skin^="apple-glass-"] .appearance-panel header > button,
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .actions-panel
+  header
+  > button:not(.calendar-composer-save),
+.workspace-app[data-ui-skin^="apple-glass-"] .pairing-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ag-control);
+  color: var(--ink);
+  border: 1px solid var(--ag-border);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-panel header .settings-back {
+  width: auto;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--ag-control);
+  color: var(--ink);
+  border: 1px solid var(--ag-border);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-entry,
+.workspace-app[data-ui-skin^="apple-glass-"] .web-background-option,
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-todo-planning,
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-quick-help,
+.workspace-app[data-ui-skin^="apple-glass-"] .action-row {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-panel);
+  color: var(--ink);
+  box-shadow: var(--ag-specular);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-entry small,
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-entry:first-child small,
+.workspace-app[data-ui-skin^="apple-glass-"] .web-background-option small,
+.workspace-app[data-ui-skin^="apple-glass-"] .settings-panel :is(p, small) {
+  color: var(--muted);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .web-background-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--ag-chip-bg);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .background-selected {
+  color: var(--accent);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .switch-setting > button {
+  background: var(--ag-control-hover);
+  border: 1px solid var(--ag-border);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .switch-setting > button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] :is(.pairing-action, .pairing-retry) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding-inline: 22px;
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"]
+  :is(.pairing-action, .pairing-retry) {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .pairing-icon {
+  background: var(--ag-chip-bg);
+  color: var(--accent);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .trash-row button {
+  background: var(--ag-control);
+  color: var(--ink);
+  border: 1px solid var(--ag-border);
+  padding-inline: 16px;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .appearance-footer > button {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.workspace-app[data-ui-skin="apple-glass-clear"] .appearance-footer > button {
+  border: 1px solid var(--ag-accent-glass-border);
+  background: var(--ag-accent-glass);
+  color: var(--ag-accent-glass-ink);
+  box-shadow: var(--ag-accent-glass-shadow);
+  font-weight: 600;
+}
+
+/* Nested menus / popups: solid high-opacity surface, NO second backdrop-filter. */
+.workspace-app[data-ui-skin^="apple-glass-"]
+  :is(
+    .workspace-select-popup,
+    .editor-more-menu,
+    .calendar-tools-menu,
+    .create-note-menu,
+    .mark-palette
+  ) {
+  border: 1px solid var(--line);
+  background: var(--ag-menu);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .workspace-select-option[data-highlighted],
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .editor-more-menu
+  button:is(:hover, :focus-visible),
+.workspace-app[data-ui-skin^="apple-glass-"]
+  .calendar-tools-menu
+  button:is(:hover, :focus-visible) {
+  background: var(--ag-chip-bg);
+  color: var(--ink);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .undo-toast {
+  border: 1px solid var(--ag-border);
+  background: var(--ag-chrome);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+  -webkit-backdrop-filter: var(--ag-backdrop-bar);
+  backdrop-filter: var(--ag-backdrop-bar);
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .undo-toast button {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"] .sync-indicator {
+  color: var(--muted);
+}
+
+/* ---------- 13. Materialize Dialog Entrance (No forwards lock!) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-app[data-ui-skin^="apple-glass-"]
+    :is(.settings-panel, .pairing-dialog, .actions-panel, .appearance-panel) {
+    animation: apple-glass-materialize 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes apple-glass-materialize {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- 14. Desktop Standalone Sticky Note Window (.note-window) ---------- */
+.note-window[data-ui-skin="apple-glass-light"]::before {
+  background:
+    radial-gradient(
+      circle at 80% 0,
+      rgb(var(--note-tint, 149, 186, 234) / 22%),
+      transparent 56%
+    ),
+    rgb(255 255 255 / 76%);
+  border: 1px solid rgb(255 255 255 / 86%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 96%),
+    0 20px 54px rgb(15 23 42 / 18%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+}
+
+.note-window[data-ui-skin="apple-glass-clear"]::before {
+  background:
+    linear-gradient(
+      150deg,
+      rgb(255 255 255 / 28%) 0%,
+      rgb(255 255 255 / 14%) 54%,
+      rgb(255 255 255 / 22%) 100%
+    ),
+    radial-gradient(
+      circle at 80% 0,
+      rgb(var(--note-tint, 149, 186, 234) / 10%),
+      transparent 58%
+    );
+  border: 1px solid rgb(255 255 255 / 90%);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 100%),
+    inset 0 -1px 0 rgb(161 209 244 / 45%),
+    0 18px 46px rgb(15 23 42 / 14%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .note-window-bar {
+  background: rgb(255 255 255 / 26%);
+  border-bottom: 1px solid rgb(15 23 42 / 8%);
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .note-window-bar > button,
+.note-window[data-ui-skin^="apple-glass-"] .note-window-create-control > button,
+.note-window[data-ui-skin^="apple-glass-"] .note-tools-control > button,
+.note-window[data-ui-skin^="apple-glass-"] .note-window-drag-handle::before {
+  color: #1e293b;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .note-pin-control[aria-pressed="true"] {
+  color: #0071e3;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .rich-note-title,
+.note-window[data-ui-skin^="apple-glass-"] .rich-note-content {
+  color: #0c1420;
+  text-shadow: none;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .recent-note-tab {
+  border-color: rgb(255 255 255 / 86%);
+  background: rgb(255 255 255 / 66%);
+  color: #1e293b;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] > .recent-note-tabs .recent-note-tab span {
+  color: #1e293b;
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .recent-note-tab.active {
+  background: rgb(255 255 255 / 95%);
+  border-color: #0071e3;
+}
+
+.note-window[data-ui-skin^="apple-glass-"]
+  :is(
+    .note-tools-panel,
+    .note-window-create-menu,
+    .floating-format-toolbar,
+    .appearance-panel
+  ) {
+  background: var(--ag-menu);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--ag-specular), var(--ag-shadow-elevated);
+}
+
+.note-window[data-ui-skin^="apple-glass-"] .note-tools-panel > button,
+.note-window[data-ui-skin^="apple-glass-"] .note-window-create-menu button,
+.note-window[data-ui-skin^="apple-glass-"] .format-toolbar button {
+  color: #1e293b;
+}
+
+/* ---------- 15. Reduced Transparency, High Contrast & Motion Fallbacks ---------- */
+.workspace-app[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"],
+.note-window[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"] {
+  --ag-panel: #f7f9fc;
+  --ag-chrome: #ffffff;
+  --ag-control: #edf2f7;
+  --ag-control-hover: #e2e8f0;
+  --ag-input: #ffffff;
+  --ag-menu: #ffffff;
+  --ag-dock-track: #e6edf4;
+  --ag-dock-thumb: #ffffff;
+  --fab-bg: #0f172a;
+  --fab-ink: #ffffff;
+  --fab-expanded-bg: #ffffff;
+  --ag-backdrop: none;
+  --ag-backdrop-bar: none;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"]
+  .stack-paper,
+.workspace-app[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"]
+  .sticky-card,
+.workspace-app[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"]
+  .note-result {
+  background: color-mix(in srgb, var(--card-color, #ffffff) 26%, #ffffff);
+}
+
+.note-window[data-ui-skin="apple-glass-"][data-reduced-transparency="true"]::before {
+  background: #ffffff;
+}
+
+.workspace-app[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"]
+  :is(.webgl-clear-glass, .webgl-clear-glass-refract),
+.note-window[data-ui-skin^="apple-glass-"][data-reduced-transparency="true"]
+  :is(.webgl-clear-glass, .webgl-clear-glass-refract) {
+  display: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .workspace-app[data-ui-skin^="apple-glass-"],
+  .workspace-app[data-ui-skin^="apple-glass-"] *,
+  .workspace-app[data-ui-skin^="apple-glass-"] *::before,
+  .note-window[data-ui-skin^="apple-glass-"],
+  .note-window[data-ui-skin^="apple-glass-"] *,
+  .note-window[data-ui-skin^="apple-glass-"] *::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .workspace-app[data-ui-skin^="apple-glass-"],
+  .note-window[data-ui-skin^="apple-glass-"] {
+    --ag-panel: #f7f9fc;
+    --ag-chrome: #ffffff;
+    --ag-control: #edf2f7;
+    --ag-menu: #ffffff;
+    --ag-dock-track: #e6edf4;
+    --ag-dock-thumb: #ffffff;
+    --fab-bg: #0f172a;
+    --fab-ink: #ffffff;
+    --fab-expanded-bg: #ffffff;
+  }
+
+  .note-window[data-ui-skin^="apple-glass-"]::before {
+    background: #ffffff;
+  }
+
+  .workspace-app :is(.webgl-clear-glass, .webgl-clear-glass-refract),
+  .note-window :is(.webgl-clear-glass, .webgl-clear-glass-refract) {
+    display: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .workspace-app[data-ui-skin^="apple-glass-"],
+  .note-window[data-ui-skin^="apple-glass-"] {
+    --ag-panel: rgb(255 255 255 / 95%);
+    --ag-chrome: rgb(255 255 255 / 96%);
+    --ag-border: rgb(15 23 42 / 36%);
+    --line: rgb(15 23 42 / 28%);
+    --line-strong: rgb(15 23 42 / 48%);
+    --muted: #1f2937;
+    --dim: #334155;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-app[data-ui-skin^="apple-glass-"] *,
+  .workspace-app[data-ui-skin^="apple-glass-"] *::before,
+  .workspace-app[data-ui-skin^="apple-glass-"] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .workspace-app[data-ui-skin^="apple-glass-"]
+    :is(
+      .sticky-card,
+      .stack-paper,
+      .note-result,
+      .settings-panel,
+      .pairing-dialog,
+      .actions-panel,
+      .appearance-panel,
+      .web-dock,
+      .family-frame
+    ) {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .workspace-app :is(.webgl-clear-glass, .webgl-clear-glass-refract),
+  .note-window :is(.webgl-clear-glass, .webgl-clear-glass-refract) {
+    display: none !important;
+  }
+}

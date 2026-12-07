@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Search, X, ArrowRight } from "lucide-react";
+import { GlassSurface } from "./glass/GlassSurface";
 import type { NotebookNotes } from "./NoteStacks";
 
 function findNotes(groups: NotebookNotes[], terms: string[]) {
@@ -59,6 +60,7 @@ export function NoteFinderToolbar({
   return (
     <div className="note-finder-toolbar">
       <div className="note-search" role="search" aria-label="查找便签">
+        <GlassSurface kind="search" />
         <Search size={18} aria-hidden="true" />
         <input
           ref={input}

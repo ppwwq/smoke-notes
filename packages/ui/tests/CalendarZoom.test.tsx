@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CalendarTimeline } from "../src/components/CalendarCanvas";
+import { CalendarMonth } from "../src/components/CalendarMonth";
 afterEach(cleanup);
 function setup() {
   const onCreate = vi.fn(),
@@ -100,4 +101,76 @@ it("bounds zoom and leaves ordinary scrolling alone, with a keyboard-operable re
     screen.getByRole("button", { name: "重置时间轴缩放" }),
   ).toHaveTextContent("100%");
   expect(node.style.getPropertyValue("--calendar-hour-height")).toBe("60px");
+});
+
+it("tracks a single touch on the month grip and releases elastic overflow without changing months", async () => {
+  const onSwipeMonth = vi.fn();
+  const day = "2026-10-24";
+  function Harness() {
+    const [rowExtension, setRowExtension] = useState(10);
+    return (
+      <CalendarMonth
+        from="2026-09-28"
+        date={day}
+        month="2026-10-01"
+        today={day}
+        events={[]}
+        todos={[]}
+        onSelect={() => {}}
+        onCreate={() => {}}
+        onOpen={() => {}}
+        onOpenTodo={() => {}}
+        onExpand={() => {}}
+        onSwipeMonth={onSwipeMonth}
+        todoColor={() => "grey"}
+        rowExtension={rowExtension}
+        onRowExtensionChange={setRowExtension}
+      />
+    );
+  }
+  render(<Harness />);
+  const grid = screen.getByRole("group", { name: "月视图" });
+  const grip = screen.getByRole("slider", { name: "调整月历高度" });
+  const pointer = (type: string, clientY: number, pointerId = 1) =>
+    fireEvent(
+      grip,
+      Object.assign(new Event(type, { bubbles: true }), {
+        pointerId,
+        clientY,
+        button: 0,
+        pointerType: "touch",
+      }),
+    );
+  const height = () =>
+    grid.style.getPropertyValue("--calendar-month-row-extension");
+
+  touch(grip, "touchstart", [point(1, 400)]);
+  pointer("pointerdown", 400);
+  pointer("pointermove", 496);
+  pointer("pointermove", 620, 2);
+  await waitFor(() => expect(height()).toBe("26px"));
+  pointer("pointerup", 496);
+
+  const end = new Event("touchend", { bubbles: true });
+  Object.defineProperty(end, "changedTouches", {
+    value: [{ ...point(1, 400), clientX: 5 }],
+  });
+  fireEvent(grip, end);
+  expect(onSwipeMonth).not.toHaveBeenCalled();
+  expect(grip).toHaveAttribute("aria-valuenow", "26");
+
+  pointer("pointerdown", 496);
+  pointer("pointermove", 270);
+  await waitFor(() => {
+    expect(height()).toBe("0px");
+    expect(grip.style.getPropertyValue("--calendar-month-pull")).toBe("-12px");
+  });
+  pointer("pointercancel", 270);
+  expect(height()).toBe("26px");
+  expect(grip.style.getPropertyValue("--calendar-month-pull")).toBe("");
+
+  pointer("pointerdown", 496);
+  pointer("pointerup", 340);
+  expect(height()).toBe("0px");
+  expect(grip).toHaveAttribute("aria-valuenow", "0");
 });

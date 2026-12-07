@@ -27,14 +27,19 @@
   overflow: hidden;
   border-radius: 24px;
   border: 1px solid #ffffff30;
-  background: #24241f;
-  color: #fcfbf7;
+  background: var(--fab-bg, #24241f);
+  color: var(--fab-ink, #fcfbf7);
   box-shadow:
     0 8px 20px #29251c18,
     inset 0 1px 0 #ffffff25;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 .family-frame[data-expanded] {
-  border-color: #e1ded4;
+  border-color: var(--line, #e1ded4);
+  background: var(--fab-expanded-bg, var(--canvas, #fbfaf8));
   color: var(--ink, #24241f);
   box-shadow:
     0 22px 70px #29251c25,
@@ -52,7 +57,7 @@
   min-width: var(--family-trigger-width);
   white-space: nowrap;
   min-height: 52px;
-  padding: 12px 17px;
+  padding: 12px 19px;
   border: 0;
   border-radius: inherit;
   background: transparent;

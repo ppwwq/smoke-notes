@@ -19,6 +19,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { getNativeActions } from "../../android-host";
 
 import "./RubberSegment.css";
 
@@ -48,6 +49,7 @@ export interface RubberSegmentProps {
   disabled?: boolean;
   className?: string;
   navigation?: boolean;
+  surface?: ReactNode;
   "aria-label"?: string;
 }
 
@@ -133,6 +135,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
   disabled = false,
   className = "",
   navigation = false,
+  surface,
   "aria-label": ariaLabel = "Segmented control",
 }) => {
   const list = items.map((item) =>
@@ -253,6 +256,11 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
   const commit = (i: number) => {
     committed.current = i;
     if (i === index) return;
+    try {
+      getNativeActions()?.haptic?.("light");
+    } catch {
+      // Navigation still works if the native bridge is unavailable.
+    }
     if (value === undefined) setInner(list[i].value);
     itemRefs.current[i]?.focus({ preventScroll: true });
     onChange?.(list[i].value, i);
@@ -538,6 +546,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
       onPointerCancel={handlePointerCancel}
       onLostPointerCapture={handlePointerCancel}
     >
+      {surface}
       {list.map((item, i) => (
         <button
           key={item.value}

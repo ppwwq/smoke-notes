@@ -12,6 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   Reflect.deleteProperty(document, "startViewTransition");
   Reflect.deleteProperty(window, "matchMedia");
+  delete document.documentElement.dataset.androidApp;
   document.documentElement.classList.remove("notebook-transition");
   document.documentElement.classList.remove("note-return-transition");
   document.documentElement.style.removeProperty("--return-note-color");
@@ -78,15 +79,17 @@ describe("workspace motion lifecycle", () => {
     );
   });
 
-  it.each(["unavailable", "reduced"])(
+  it.each(["unavailable", "reduced", "Android"])(
     "updates immediately when %s",
     async (mode) => {
       vi.resetModules();
       const start = vi.fn();
+      if (mode !== "unavailable") document.startViewTransition = start;
       if (mode === "reduced") {
-        document.startViewTransition = start;
         window.matchMedia = vi.fn(() => ({ matches: true }) as MediaQueryList);
       }
+      if (mode === "Android")
+        document.documentElement.dataset.androidApp = "true";
       const { transitionWorkspace } = await import("../src/workspace-motion");
       const update = vi.fn();
       transitionWorkspace(update, true);

@@ -13,14 +13,20 @@ import {
   ChevronRight,
   Appearance as Palette,
 } from "../icons";
-import type { AppPlatform, DesktopBridge } from "../types";
-import type { WebBackground } from "../useWebBackground";
+import type { AndroidBridge, AppPlatform, DesktopBridge } from "../types";
+import type { UiSkin, WebBackground } from "../useWebBackground";
+import { Download, LayoutGrid } from "lucide-react";
 
 interface SettingsPanelProps {
   platform?: AppPlatform;
   bridge?: DesktopBridge;
+  androidBridge?: AndroidBridge;
+  onExportBackup?: () => Promise<string>;
+  onRegisterBackHandler?: (handler: (() => boolean) | null) => void;
   webBackground?: WebBackground;
   onWebBackgroundChange?: (value: WebBackground) => void;
+  uiSkin?: UiSkin;
+  onUiSkinChange?: (value: UiSkin) => void;
   backgroundNotice?: string;
   reduceTransparency?: boolean;
   systemReduced?: boolean;
@@ -41,9 +47,14 @@ interface SettingsPanelProps {
 
 export function SettingsPanel({
   bridge,
+  androidBridge,
+  onExportBackup,
+  onRegisterBackHandler,
   platform = bridge ? "desktop" : "web",
   webBackground,
   onWebBackgroundChange,
+  uiSkin = "classic",
+  onUiSkinChange,
   backgroundNotice,
   reduceTransparency,
   systemReduced,
@@ -79,7 +90,25 @@ export function SettingsPanel({
   const trashHeading = useRef<HTMLHeadingElement>(null);
   const [boundaryBusy, setBoundaryBusy] = useState(false);
   const [boundaryError, setBoundaryError] = useState("");
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupError, setBackupError] = useState("");
   const web = webBackground !== undefined;
+
+  useEffect(() => {
+    if (!onRegisterBackHandler) return;
+    onRegisterBackHandler(() => {
+      if (confirmation) {
+        if (!restorePending.current) setConfirmation(null);
+        return true;
+      }
+      if (section !== "overview") {
+        setSection("overview");
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterBackHandler(null);
+  }, [onRegisterBackHandler, confirmation, section]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -154,7 +183,17 @@ export function SettingsPanel({
             <Palette size={22} />
             <span>
               <strong>外观与阅读</strong>
-              <small>背景、纸面与透明效果</small>
+              <small>
+                {uiSkin === "apple-glass-clear"
+                  ? "Apple 纯玻璃"
+                  : uiSkin === "apple-glass-light"
+                    ? "Apple 浅色玻璃"
+                    : webBackground === "paper"
+                      ? "经典 · 纸面模式"
+                      : webBackground === "glass"
+                        ? "经典 · 玻璃模式"
+                        : "经典 · 默认模式"}
+              </small>
             </span>
             <ChevronRight size={18} />
           </button>
@@ -189,12 +228,108 @@ export function SettingsPanel({
             </span>
             <ChevronRight size={18} />
           </button>
+          {androidBridge && (
+            <>
+              {androidBridge.pinWidget && (
+                <button
+                  type="button"
+                  className="settings-entry"
+                  onClick={() => androidBridge.pinWidget?.()}
+                >
+                  <LayoutGrid size={22} />
+                  <span>
+                    <strong>添加桌面小组件</strong>
+                    <small>今日安排、月历、快速便签与待办</small>
+                  </span>
+                  <ChevronRight size={18} />
+                </button>
+              )}
+              {onExportBackup && androidBridge.saveTextFile && (
+                <button
+                  type="button"
+                  className="settings-entry"
+                  disabled={backupBusy}
+                  onClick={async () => {
+                    if (backupBusy) return;
+                    setBackupBusy(true);
+                    setBackupError("");
+                    try {
+                      const json = await onExportBackup();
+                      const day = new Date().toISOString().slice(0, 10);
+                      androidBridge.saveTextFile?.(
+                        `Jotday-${day}.json`,
+                        "application/json",
+                        json,
+                      );
+                    } catch {
+                      setBackupError("导出备份失败，请稍后重试。");
+                    } finally {
+                      setBackupBusy(false);
+                    }
+                  }}
+                >
+                  <Download size={22} />
+                  <span>
+                    <strong>{backupBusy ? "正在准备备份…" : "导出本机备份"}</strong>
+                    <small>保存全部便签、待办与日历为 JSON</small>
+                  </span>
+                  <ChevronRight size={18} />
+                </button>
+              )}
+              {backupError && <p role="alert">{backupError}</p>}
+            </>
+          )}
         </div>
       )}
       {webBackground !== undefined && section === "appearance" && (
         <div className="settings-group">
+          {onUiSkinChange && (
+            <fieldset className="web-background-options ui-skin-options">
+              <legend>界面风格</legend>
+              {(
+                [
+                  {
+                    value: "classic",
+                    title: "经典 Jotday",
+                    detail: "暖白与纸面卡片",
+                  },
+                  {
+                    value: "apple-glass-clear",
+                    title: "Apple 纯玻璃",
+                    detail: "清透无磨砂，高光棱边",
+                  },
+                  {
+                    value: "apple-glass-light",
+                    title: "Apple 浅色玻璃",
+                    detail: "日间浅色柔光玻璃",
+                  },
+                ] as const
+              ).map(({ value, title, detail }) => (
+                <label className="web-background-option" key={value}>
+                  <input
+                    type="radio"
+                    name="ui-skin"
+                    value={value}
+                    checked={uiSkin === value}
+                    onChange={() => onUiSkinChange(value)}
+                  />
+                  <span
+                    className={`background-preview skin-preview-${value}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {title}
+                    <small>{detail}</small>
+                  </span>
+                  <span className="background-selected" aria-hidden="true">
+                    ✓
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <fieldset className="web-background-options">
-            <legend>背景</legend>
+            <legend>经典背景</legend>
             {(["default", "paper", "glass"] as const).map((value) => (
               <label className="web-background-option" key={value}>
                 <input
@@ -202,7 +337,10 @@ export function SettingsPanel({
                   name="web-background"
                   value={value}
                   checked={webBackground === value}
-                  onChange={() => onWebBackgroundChange?.(value)}
+                  onChange={() => {
+                    onUiSkinChange?.("classic");
+                    onWebBackgroundChange?.(value);
+                  }}
                 />
                 <span
                   className={`background-preview background-preview-${value}`}

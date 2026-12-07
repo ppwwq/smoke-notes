@@ -64,20 +64,12 @@ export function NotesWorkspace(props: NotesWorkspaceProps) {
           </span>
         </div>
       </header>
-      {collapsed && !finding && (
-        <p className="stack-context">点开便签本继续记录。长按可调整顺序。</p>
-      )}
       {props.web && props.groups && props.onQueryChange && (
         <NoteFinderToolbar
           query={props.query ?? ""}
           onQueryChange={props.onQueryChange}
           inNotebook={!collapsed}
         />
-      )}
-      {props.web && !collapsed && !finding && (
-        <div className="list-context-bar">
-          <span>长按便签任意位置，拖动调整顺序</span>
-        </div>
       )}
       <section
         className="notes-board-scroll"

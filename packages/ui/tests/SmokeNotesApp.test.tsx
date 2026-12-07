@@ -772,6 +772,90 @@ describe("SmokeNotesApp", () => {
     },
   );
 
+  it("saves an open note before Android widget navigation and retains a quick draft", async () => {
+    const work = (await repository.listNotebooks()).find(
+      (item) => item.name === "工作",
+    )!;
+    const note = (await repository.listNotes(work.id))[0]!;
+    const pending = deferred<void>();
+    const update = repository.updateNote.bind(repository);
+    const save = vi
+      .spyOn(repository, "updateNote")
+      .mockImplementation(async (id, changes) => {
+        await pending.promise;
+        return update(id, changes);
+      });
+    const openWidget = (detail: {
+      tab: "calendar" | "notes" | "todos";
+      quick?: "note";
+    }) =>
+      fireEvent(window, new CustomEvent("jotday:native-action", { detail }));
+
+    render(
+      <SmokeNotesApp
+        repository={repository}
+        platform="web"
+        androidBridge={{}}
+      />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^展开便签本：工作/ }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "打开便签：周会记录" }),
+    );
+    const title = await screen.findByRole(
+      "textbox",
+      { name: "便签标题" },
+      { timeout: 8000 },
+    );
+    fireEvent.change(title, { target: { value: "打开月历前保存" } });
+    openWidget({ tab: "calendar" });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(title).toHaveValue("打开月历前保存");
+    await act(async () => {
+      pending.resolve();
+      await pending.promise;
+    });
+    expect(await screen.findByRole("button", { name: "日历" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect((await database.notes.get(note.id))?.title).toBe("打开月历前保存");
+
+    openWidget({ tab: "notes", quick: "note" });
+    const draft = await screen.findByRole("textbox", { name: "快速记录内容" });
+    fireEvent.change(draft, { target: { value: "保留快捷便签草稿" } });
+    openWidget({ tab: "calendar" });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("textbox", { name: "快速记录内容" }),
+      ).not.toBeInTheDocument(),
+    );
+    openWidget({ tab: "notes", quick: "note" });
+    expect(
+      await screen.findByRole("textbox", { name: "快速记录内容" }),
+    ).toHaveValue("保留快捷便签草稿");
+
+    openWidget({ tab: "todos" });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "编辑待办：交水费" }),
+    );
+    const closeTodoEditor = screen.getByRole("button", {
+      name: "关闭待办编辑",
+    });
+    openWidget({ tab: "calendar" });
+    await act(async () => {});
+    expect(closeTodoEditor).toBeVisible();
+    fireEvent.click(closeTodoEditor);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "日历" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+  });
+
   it("manually saves once, stays in the editor, and restores navigation on return", async () => {
     const pending = deferred<void>();
     const update = repository.updateNote.bind(repository);
@@ -1256,5 +1340,42 @@ describe("SmokeNotesApp", () => {
     expect(
       document.querySelector(".main-window-drag-handle"),
     ).toBeInTheDocument();
+  });
+
+  it("switches between classic and Apple clear/light glass without replacing the editor, omits dark mode, and portals desktop dialogs inside workspace-app", async () => {
+    render(
+      <SmokeNotesApp
+        repository={repository}
+        platform="desktop"
+        desktopBridge={desktopBridge()}
+      />,
+    );
+    fireEvent.click(await findNote("周会记录"));
+    const editor = await screen.findByRole("textbox", { name: "便签正文" });
+    const title = screen.getByPlaceholderText("输入标题");
+    fireEvent.change(title, { target: { value: "玻璃切换草稿" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "更多操作" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "应用设置" }));
+    const dialog = screen.getByRole("dialog", { name: "设置与同步" });
+    const appRoot = document.querySelector(".workspace-app.platform-desktop");
+    expect(appRoot).toContainElement(dialog);
+
+    fireEvent.click(screen.getByRole("button", { name: /外观与阅读/ }));
+    expect(screen.queryByRole("radio", { name: /深色/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: /Apple 纯玻璃/ }));
+    expect(appRoot).toHaveAttribute("data-ui-skin", "apple-glass-clear");
+    expect(document.querySelector(".rich-note-content")).toBe(editor);
+    expect(title).toHaveValue("玻璃切换草稿");
+
+    fireEvent.click(screen.getByRole("radio", { name: /Apple 浅色玻璃/ }));
+    expect(appRoot).toHaveAttribute("data-ui-skin", "apple-glass-light");
+    expect(document.querySelector(".rich-note-content")).toBe(editor);
+    expect(title).toHaveValue("玻璃切换草稿");
+
+    fireEvent.click(screen.getByRole("radio", { name: /经典 Jotday/ }));
+    expect(appRoot).toHaveAttribute("data-ui-skin", "classic");
+    expect(document.querySelector(".rich-note-content")).toBe(editor);
   });
 });

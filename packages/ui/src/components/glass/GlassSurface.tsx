@@ -1,8 +1,19 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { useGlass } from "./GlassContext";
 
-// Only the web glass theme downloads the kernel (which imports its own CSS).
+export type GlassSurfaceKind =
+  | "toolbar"
+  | "dialog"
+  | "nav"
+  | "dock"
+  | "pill"
+  | "window"
+  | "search";
+
+// Only the web glass theme downloads Liqui, and only apple-glass-clear loads WebGL2.
 const Optics = lazy(() => import("./LiquiSurface"));
+const ClearGlass = lazy(() => import("./WebGLGlassSurface"));
+
 class OpticalFallback extends Component<
   { children: ReactNode },
   { failed: boolean }
@@ -19,10 +30,22 @@ class OpticalFallback extends Component<
 export function GlassSurface({
   kind = "toolbar",
 }: {
-  kind?: "toolbar" | "dialog" | "nav";
+  kind?: GlassSurfaceKind;
 }) {
-  const { enabled, reduced } = useGlass();
-  if (!enabled || reduced) return null;
+  const { enabled, clearGlass, reduced } = useGlass();
+  if (reduced) return null;
+  if (clearGlass) {
+    return (
+      <OpticalFallback>
+        <Suspense fallback={null}>
+          <ClearGlass kind={kind} />
+        </Suspense>
+      </OpticalFallback>
+    );
+  }
+  if (!enabled || (kind !== "toolbar" && kind !== "dialog" && kind !== "nav")) {
+    return null;
+  }
   return (
     <OpticalFallback>
       <Suspense fallback={null}>

@@ -915,4 +915,26 @@ describe("NoteWindowApp", () => {
     fireEvent.click(tab);
     await waitFor(() => expect(bridge.switchNote).toHaveBeenCalledTimes(2));
   });
+
+  it("reflects the active uiSkin and updates live on cross-window appearance changes", async () => {
+    localStorage.setItem("smoke-notes:ui-skin", "apple-glass-light");
+    render(
+      <NoteWindowApp repository={repository} noteId={noteId} bridge={bridge} />,
+    );
+    await screen.findByDisplayValue("桌面便签");
+    const noteRoot = document.querySelector(".note-window");
+    expect(noteRoot).toHaveAttribute("data-ui-skin", "apple-glass-light");
+
+    localStorage.setItem("smoke-notes:ui-skin", "apple-glass-clear");
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: "smoke-notes:ui-skin",
+          newValue: "apple-glass-clear",
+        }),
+      );
+    });
+    expect(noteRoot).toHaveAttribute("data-ui-skin", "apple-glass-clear");
+    localStorage.removeItem("smoke-notes:ui-skin");
+  });
 });

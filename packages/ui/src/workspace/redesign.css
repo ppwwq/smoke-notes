@@ -35,19 +35,20 @@
   --paper-muted: #716452;
 }
 .workspace-app[data-web-background="glass"] {
-  --canvas: #f1f0f7;
+  --canvas: #f2f5f8;
   --surface: #ffffffd9;
-  --surface-soft: #e8e7f1;
+  --surface-soft: #e7edf3;
   --lq-text: #111111;
   --lq-text-dim: #686761;
   --lq-tint: #ffffffd9;
-  --lq-tint-deep: #eeeaf7e6;
+  --lq-tint-deep: #e9eff6e6;
   --lq-rim-hi: #ffffff;
-  --lq-rim-lo: #ddd9ea;
+  --lq-rim-lo: #d7e0ea;
   --lq-highlight: #ffffff99;
-  --lq-accent: #383249;
+  --lq-accent: #2c435a;
   background:
-    radial-gradient(ellipse at 85% 0, #dad2f8, transparent 52%), var(--canvas);
+    radial-gradient(ellipse at 85% 0, rgb(161 209 244 / 28%), transparent 52%),
+    var(--canvas);
 }
 .workspace-app[data-web-background]::before,
 .workspace-app[data-web-background] .noise-layer {
@@ -227,6 +228,7 @@
   color: var(--muted);
   font-size: 12px;
   letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 }
 .workspace-app[data-web-background] .create-note-button {
   min-height: 46px;
@@ -859,6 +861,7 @@
 .workspace-app[data-web-background] .mobile-note-header .mobile-save-status {
   color: var(--muted);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .workspace-app[data-web-background] .rich-note-editor {
   background: var(--surface);
@@ -1052,7 +1055,7 @@
   border-color: #dfdcd5;
 }
 .workspace-app[data-web-background] .background-preview-glass {
-  background: linear-gradient(140deg, #ddd7fa, #fafaff);
+  background: linear-gradient(140deg, #d7e7f5, #f8fbff);
 }
 .workspace-app[data-web-background] .switch-setting {
   color: var(--ink);

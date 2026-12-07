@@ -35,6 +35,13 @@ describe("web editor viewport", () => {
       "--web-viewport-height": "340px",
       "--web-viewport-top": "20px",
     });
+    const keyboardViewport = result.current;
+    act(() => {
+      viewport.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new Event("resize"));
+      document.dispatchEvent(new Event("focusin"));
+    });
+    expect(result.current).toBe(keyboardViewport);
     act(() => {
       viewport.offsetTop = 40;
       viewport.dispatchEvent(new Event("scroll"));

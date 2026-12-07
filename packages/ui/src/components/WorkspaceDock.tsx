@@ -1,4 +1,5 @@
 import { CheckCircle2, NotebookPen, Settings2 } from "../icons";
+import { GlassSurface } from "./glass/GlassSurface";
 import RubberSegment from "./rubber-segment/RubberSegment";
 
 const destinations = [
@@ -17,6 +18,7 @@ export function WorkspaceDock({
   return (
     <RubberSegment
       navigation
+      surface={<GlassSurface kind="dock" />}
       aria-label="主导航"
       className="web-dock"
       value={String(selected)}

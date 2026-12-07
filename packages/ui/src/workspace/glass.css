@@ -3,10 +3,10 @@
 html[data-web-background="glass"],
 body[data-web-background="glass"],
 body[data-web-background="glass"] #root {
-  background: #f1f0f7;
+  background: #f2f5f8;
   color-scheme: light;
 }
-.workspace-app[data-web-background="glass"]
+.workspace-app[data-web-background="glass"]:not([data-ui-skin^="apple-glass-"])
   :is(.mobile-note-header, .format-toolbar, .settings-panel, .pairing-dialog) {
   position: relative;
   isolation: isolate;
@@ -18,9 +18,9 @@ body[data-web-background="glass"] #root {
   pointer-events: none;
   border-radius: inherit;
 }
-.workspace-app[data-web-background="glass"]
+.workspace-app[data-web-background="glass"]:not([data-ui-skin^="apple-glass-"])
   :is(.mobile-note-header, .format-toolbar, .settings-panel, .pairing-dialog)
-  > :not(.web-glass-optics) {
+  > :not(.web-glass-optics):not(.webgl-clear-glass):not(.webgl-clear-glass-refract):not(svg) {
   position: relative;
   z-index: 1;
 }
@@ -42,6 +42,26 @@ body[data-web-background="glass"] #root {
 @media (forced-colors: active) {
   .workspace-app .web-glass-optics {
     display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .workspace-app[data-web-background="glass"] {
+    --surface: #ffffff;
+  }
+  .workspace-app .web-glass-optics {
+    display: none;
+  }
+  .workspace-app * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .workspace-app[data-web-background="glass"] {
+    --surface: rgb(255 255 255 / 96%);
+    --line: #9aa4b2;
+    --line-strong: #556171;
+    --muted: #343d48;
   }
 }
 .workspace-app[data-web-background="glass"] .pairing-dialog > .pairing-close {
